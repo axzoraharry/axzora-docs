@@ -7,11 +7,11 @@ permalink: /contact/
 
 # Contact
 
-**Email:** [harry@axzora.com](mailto:harry@axzora.com)
-**Phone:** [+91 96969 69691](tel:+919696969691)
-**GitHub:** [github.com/axzoraharry](https://github.com/axzoraharry)
+- **Email:** [harry@axzora.com](mailto:harry@axzora.com)
+- **Phone:** [+91 96969 69691](tel:+919696969691)
+- **GitHub:** [github.com/axzoraharry](https://github.com/axzoraharry)
 
-**Axzora Private Limited**
+**Axzora Private Limited**<br>
 Hyderabad, India
 
 The number is also what the app itself shows under *Settings → About*, so the

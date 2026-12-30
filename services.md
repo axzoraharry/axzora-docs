@@ -27,4 +27,4 @@ Internal tooling, workflow automation, API and third-party integration.
 2. **Build** — iterative delivery with working software at each milestone
 3. **Handover** — documentation, deployment, and knowledge transfer
 
-[Discuss a project](/contact/)
+[Discuss a project]({{ '/contact/' | relative_url }})
