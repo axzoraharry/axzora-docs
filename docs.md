@@ -20,7 +20,7 @@ updated without touching a line of Kotlin.
 
 | Step | What happens |
 | --- | --- |
-| 1. Download | Grab the newest APK from [Releases](/releases/), or let the app update itself |
+| 1. Download | Grab the newest APK from [Releases]({{ '/releases/' | relative_url }}), or let the app update itself |
 | 2. Install | Android's own installer takes over; existing data is kept in place |
 | 3. Permissions | Microphone (so it can hear its name), notifications (for update alerts), location (optional, for the *Where* chip) |
 
@@ -35,12 +35,14 @@ backed up separately and never committed.
 APK. Both live on whatever server the app is pointed at — the hosted backend,
 a laptop on the same Wi-Fi, or the phone itself.
 
-```jsonc
+```json
 {
-  "versionCode": 210,
-  "versionName": "18.18",
-  "file": "AxzoraOS-18.18.apk",
-  "url":  "https://github.com/axzoraharry/axzora-ota/releases/download/v18.18/AxzoraOS-18.18.apk",
+  "ok": true,
+  "versionCode": 251,
+  "versionName": "18.59",
+  "file": "AxzoraOS-18.59.apk",
+  "url": "https://github.com/axzoraharry/axzora-ota/releases/download/v18.59/AxzoraOS-18.59.apk",
+  "sha256": "a96efe1a97d9e64cf8f8ec32b6cb3c04328c6c30727e08f5357c136b0b5f6694",
   "notes": "Shown inside the update dialog"
 }
 ```
@@ -54,23 +56,39 @@ a laptop on the same Wi-Fi, or the phone itself.
   allows 2 GB; the repository itself caps files at 100 MB). Used when the
   local file is absent, for example on a free hosting disk.
 
-The server prefers the local file and only redirects when it is missing, so a
-phone on the same Wi-Fi never pulls a 109 MB build over mobile data.
+Since 18.25, the updater verifies the `sha256` checksum of the downloaded APK
+before handing it to Android's installer. The server prefers the local file and
+only redirects when it is missing, so a phone on the same Wi-Fi never pulls a
+~162 MiB (~170 MB) build over mobile data.
 
-### Local hub
+### Local hub and service ports
 
-A second, optional server can run on the phone or on the LAN. The HUD probes
-`/health` and shows the result in the **HUB** chip; tapping it opens a panel
-with the round-trip latency, a 30-sample history, and the version the hub is
-currently advertising.
+Optional local services can run on the phone (`127.0.0.1`) or on a machine on
+the same LAN. The HUD probes `/health` on the local hub and shows the result in
+the **HUB** chip; tapping it opens a panel with round-trip latency, a 30-sample
+history, and the version the hub is currently advertising.
 
+```text
+http://127.0.0.1:8787   # local hub on the phone itself
+http://<lan-ip>:8787    # local hub on the LAN
 ```
-http://127.0.0.1:8787      # a hub on the phone itself
-http://192.168.29.204:8787 # a hub on the LAN
-```
 
-The address is remembered in `localStorage['hr.hub']` and can be changed from
-either the first-run card or the hub panel.
+The hub address is remembered in `localStorage['hr.hub']` and can be changed
+from either the first-run card or the hub panel.
+
+When running multiple Axzora services on the same device, each binds to its own
+port so they can coexist without collisions:
+
+| Port | Service | Role |
+| --- | --- | --- |
+| `:8787` | AxzoraOS Local Hub | HUD `/health` probe, `/earth` multiplayer WebSocket rooms, local AI model discovery (`GET /ai/models`) |
+| `:8800` | `axzora-server` | `DEFAULT_SERVER` — OTA feed (`/update/check`, `/update/download`), Happy Paisa ledger, admin, `/api/identity` |
+| `:8899` | `everything-hub` | 51 self-hosted apps and `/api/hub` voice app resolver (moved from `:8800` in v18.48) |
+| `:8155` | Mission Control | Live Office 3D server (`MissionControlActivity` falls back to its bundled offline asset when unreachable) |
+| `:8080` | HP YouTube Task Mini-App | Read-only Happy Paisa auto-check & watch tasks (v18.59) |
+| `:8090`–`:8094` | Offline 3D WebGL Suite & Control Plane | `:8090` Sunwind · Happy Paisa Valley, `:8091` Abyssal Garden WebGL, `:8092` INFINITY Control Plane (15 live connectors, 9-root Storage Fabric), `:8093` Broadside · Storm Fleet, `:8094` Mr Happy · Sellbird 3D (v18.59) |
+| `:8096` | Light Wars AR | Offline Three.js WebAR simulator with optional WebXR hit-testing & depth-sensing (v18.59) |
+| `:8097` | Dots-Hermes Web Pairing | Local Vite pairing client (`/api/pair`); set `DOTS_BIND=127.0.0.1:8788` for the Dots gateway so its default `8787` does not collide with the Local Hub (v18.59) |
 
 ### HUD keyboard and gestures
 
@@ -101,5 +119,5 @@ press a bubble to select it manually if both fail.
 apps* is allowed for AxzoraOS, and that the new build carries the same signing
 key. Android refuses downgrades outright, so `versionCode` must increase.
 
-Found an error? [Open an issue](https://github.com/axzoraharry) or
+Found an error? [Open an issue](https://github.com/axzoraharry/axzora-docs/issues/new) or
 [email us](mailto:harry@axzora.com).
